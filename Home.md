@@ -10,7 +10,7 @@ There are three main strategies to cope with the case where the MUSIC world is "
 
 1. Scale SpiNNaker time or make sure that the MUSIC side runs "fast enough".
 2. Use buffering on the MUSIC ports to create some elasticity/slack.
-3. Synchronize with SpiNNaker on regular intervals.
+3. Synchronize with SpiNNaker on regular intervals. This is available as a command line option in the spinnmusic-out adapter.
 
 ## Getting started
 
@@ -34,7 +34,37 @@ make
 make install
 ```
 
+This will install the adapters ```spinnmusic-in``` and ```spinnmusic-out```.
+
 ## Examples
 
 For examples of communication between SpiNNaker hardware and a host,
 see the subdirectory 'examples'.
+
+# Sending spikes to SpiNNaker
+
+In the subdirectory ```examples/send``` there is a MUSIC configuration file ```send.music```. It connects the MUSIC utility ```eventsource``` to ```spinnmusic-out```. ```eventsource``` sends the spikes in the file spikes0.dat through its MUSIC output port. They are received by ```spinnmusic-out``` which forwards them to the SpiNNaker population created by the script spike_io.py (a synfire chain).
+
+To run the example, first launch the SpiNNaker simulation in one terminal window:
+
+```python spike_io.py```
+
+Then launch MUSIC in another terminal window:
+
+```mpirun -np 2 music send.music```
+
+The resulting activity of the synfire chain is plotted in a window.
+
+# Receiving spikes from SpiNNaker
+
+In the subdirectory ```examples/receive``` there is a MUSIC configuration file ```receive.music```. It connects ```spinnmusic-in``` to the MUSIC utility ```eventlogger```. The script ```spike-io.py``` implements a synfirechain in SpiNNaker. ```spinnmusic-in``` listens to spikes from this population and forwards them to ```eventlogger``` which prints the spikes on the terminal.
+
+To run the example, first launch the SpiNNaker simulation in one terminal window:
+
+```python spike_io.py```
+
+Then launch MUSIC in another terminal window:
+
+```mpirun -np 2 music receive.music```
+
+The resulting activity of the synfire chain is plotted in a window and printed by ```eventlogger``` in the second terminal window.
